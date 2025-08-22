@@ -13,7 +13,10 @@ var allocator = FixedBufferAllocator.init(&buffer);
 var random = Random.DefaultPrng.init(0);
 
 export fn start() void {
-    game = Game.init(allocator.allocator(), random.random()) catch @panic("Error: Start");
+    game = Game.init(
+        allocator.allocator(),
+        random.random(),
+    ) catch @panic("Error: Start");
 }
 
 export fn update() void {

@@ -25,7 +25,7 @@ pub fn main() !void {
         return;
     }
 
-    var lines = ArrayList([]const u8).init(arena);
+    var lines: ArrayList([]const u8) = .empty;
     for (1..args.len - 1) |i| {
         const file_name = mem.trimEnd(
             u8,
@@ -39,7 +39,7 @@ pub fn main() !void {
         );
         const file_colors = try hexToSlice(arena, file_contents);
         const line = try sliceToSrc(arena, file_name, file_colors);
-        try lines.append(line);
+        try lines.append(arena, line);
     }
 
     // write to output file
@@ -60,7 +60,7 @@ pub fn main() !void {
 
 ///Converts an zig slice into a zig src code declaration
 ///
-///@param allocator: The allocator to use for constructing the src code.
+///@param allocator: The allocator to use for constructing the src code.ljjjjjj
 ///@param name: The name of the slice variable.
 ///@param slice: The slice to convert.
 ///
@@ -101,12 +101,13 @@ fn sliceToSrc(allocator: mem.Allocator, name: []const u8, slice: []const u32) ![
 ///&.{ 0x7c3f58, 0xeb6b6f, 0xf9a875, 0xfff6d3}
 ///```
 fn hexToSlice(allocator: mem.Allocator, hex: []const u8) ![]const u32 {
-    var slice = ArrayList(u32).init(allocator);
+    var slice: ArrayList(u32) = .empty;
     var colors = mem.tokenizeAny(u8, hex, "\r\n");
 
     while (colors.next()) |color| try slice.append(
+        allocator,
         try fmt.parseUnsigned(u32, color, 16),
     );
 
-    return slice.toOwnedSlice();
+    return slice.toOwnedSlice(allocator);
 }
